@@ -41,20 +41,33 @@ async function register(req, res) {
     }
 }
 
-async function getKomikById(req, res) {
-    const { id } = req.params;
+async function login(req, res) {
     try {
-        const komik = await db.Komik.findByPk(id);
-        if (!komik) {
-            return res.status(404).json({ error: 'Komik tidak ditemukan' });
+        const { email, password } = req.body;
 
+        if ( !email || !password ) {
+            return res.status(400).json({
+                message: "Email dan password wajib di isi."
+            });
         }
-        res.status(200).json(komik);
 
-    } catch (err) {
-        console.error('error fetching komik by id:', err.message);
-        res.status(500).json({ error: 'Failed euy gabisa gatau' });
+        const user = await User.findOne({
+            where: { email}
+        });
 
+        if (!user) { 
+            return res.status(401).json({
+                message: 'email atau password salah'
+            });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) { 
+            return res.status(401).json({
+                message: 'email atau password salah'
+            });
+        }
+        
     }
 }
 
