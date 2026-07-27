@@ -8,7 +8,7 @@ const User = db.User;
 async function register(req, res) {
     try {
         const { email, password } = req.body;
-        if (!email || !password){
+        if (!email || !password) {
             return res.status(400).json({
                 message: "Email dan password wajib diisi"
             })
@@ -16,16 +16,28 @@ async function register(req, res) {
         const existingUser = await User.findOne({
             where: { email }
         });
-        if (existingUser){
+        if (existingUser) {
             return res.status(400).json({
                 message: 'user dengan email ini sudah terdaftar'
-                
-            })
+
+            });
         }
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await User.create({
+            email,
+            password: hashedPassword
+        });
+        res.status(201).json({
+            message: 'User berhasil terdaftar',
+            user: { id: user.id, 
+                email: user.email }
+        });
     }
-    catch (err) {
-        console.error('Error fetching komik: ', err.message);
-        res.status(500).json({ error: 'Ga bisa fetch komik nya' });
+    catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
     }
 }
 
