@@ -67,63 +67,35 @@ async function login(req, res) {
                 message: 'email atau password salah'
             });
         }
+
+        const token = jwt.sign(
+            {
+                id: user.id,
+                email: user.email
+            },
+
+            process.env.JWT_SECRET,
+
+            {
+                expiresIn: process.env.JWT_EXPIRES 
+            }
+        );
+
+        return res.status(200).json({
+            message: "login berhasil", token
+        });
         
-    }
-}
-
-async function createKomik(req, res) {
-    const { title, description, author } = req.body;
-    try {
-        const newKomik = await db.Komik.create({ title, description, author });
-        res.status(201).json(newKomik);
-
-    } catch (err) {
-        console.error('Error bikin komik nya', err.message);
-        res.status(500).json({ error: 'Gagal bikin komik nya' });
-    }
-}
-
-async function updateKomik(req, res) {
-    const { id } = req.params;
-    const { title, description, author } = req.body;
-    try {
-        const komik = await db.Komik.findByPk(id);
-        if (!komik) {
-            return res.status(404).json({ error: 'Komik tidak ketemu' });
-        }
-        komik.title = title;
-        komik.description = description;
-        komik.author = author;
-        await komik.save();
-        res.status(200).json(komik);
-
-    }
-    catch (err) {
-        console.error('Error update buku nya', err.message);
-        res.status(500).json({ error: 'Gagal update bukuuuu' });
-    }
-}
-
-async function deleteKomik(req, res) {
-    const { id } = req.params;
-    try {
-        const komik = await db.Komik.findByPk(id);
-        if (!komik) {
-            return res.status(404).json({ error: 'Komik ga di temuin' });
-        }
-        await komik.destroy();
-        res.status(200).json({ message: 'Komik bisa di delete' });
-    }
-    catch (err) {
-        console.error('Error, gabisa di delete:', err.message);
-        res.status(500).json({ error: 'gagal gabisa pokoknya' });
+    } catch (error) {
+        return res.status(500).json ({
+            message: error.message
+        });
     }
 }
 
 module.exports = {
-    getAllKomik,
-    getKomikById,
-    createKomik,
-    updateKomik,
-    deleteKomik
+    register,
+    login
 };
+
+
+
