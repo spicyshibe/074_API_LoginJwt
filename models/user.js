@@ -1,5 +1,5 @@
 module.exports = (sequelize, DataTypes) => {
-    const Komik = sequelize.define("Komik", {
+    const User = sequelize.define("User", {
         id: {
             type: DataTypes.INTEGER,
             autoIncrement: true,
@@ -16,5 +16,5 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false
         }
     });
-    return Komik;
+    return User;
 };
